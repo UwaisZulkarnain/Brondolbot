@@ -3,7 +3,7 @@
 Autonomous palm oil loose-fruit (brondolan) collector, simulated in Webots.
 SAIA 3383 Robotics, Semester 2026/2027-1, Group 6, Track P1 (Autonomous Mobile Robot).
 
-**Status:** planning (Week 5). The structure below is the agreed target. Folders appear as each module lands.
+**Status:** Week 9. Team reorganised from 6 to 4 members (8 Dec 2026). The structure below is the agreed target. Folders appear as each module lands.
 
 ---
 
@@ -99,7 +99,10 @@ Agreed in Week 6 so everyone can build in parallel. Change one only after tellin
 | `plan(grid, pose, goal)` | Haziem | `list[(x, y)]` waypoints, or `None` if unreachable |
 | `visit_order(pose, targets)` | Haziem | targets reordered |
 | Robot to Supervisor | Uwais | robot writes `{"replans": n, "state": "..."}` to its `customData`; the Supervisor reads it at the end of the run |
-| Results CSV | Farkhin, used by Hajar | `run_id, scenario, seed, mode, fruit_placed, fruit_collected, collection_rate, goal_reached, time_s, path_length_m, collisions, replans` |
+| Results CSV | Farkhin, used by Uwais | `run_id, scenario, seed, mode, fruit_placed, fruit_collected, collection_rate, goal_reached, time_s, path_length_m, collisions, replans` |
+
+| `baseline_route(field)` | Haziem | `list[(x, y)]` fixed sweep waypoints, same format as `plan()` |
+| `tests/current_run.json` | Farkhin | `{"scenario": "S1", "seed": 1, "mode": "ai"}` |
 
 Rule: the robot controller never reads ground truth from the Supervisor. It only uses its own sensors.
 
@@ -107,14 +110,14 @@ Rule: the robot controller never reads ground truth from the Supervisor. It only
 
 | Member | Role | Owns (files) | Done when |
 |---|---|---|---|
-| **Muhd Uwais Zulkarnain** (leader) | System architect, integrator | `brondolbot.py`, `perception.py` (fruit-to-map part), Robot-Supervisor link | All six states run end to end on S1 seed 1. Mapped fruit lands within 0.3 m of its true spot. `--mode` switch works. Every PR reviewed and merged. |
-| **Muhammad Haziem Azfar** | AI planning lead | `planner.py`, `test_planner.py` | A* passes unit tests (shortest path, blocked goal returns `None`). Replanning on a 160 x 160 grid finishes inside one control step. 2-opt order is never longer than nearest neighbour. |
-| **Muhammad Farkhin** | Simulation and sensors lead | `plantation.wbt`, `protos/`, `field_supervisor.py`, `config.py` (robot constants) | World loads with no warnings. Every sensor returns data. Same seed gives the same fruit positions every time. Fruit is removed within 0.3 m. Collision count is checked by driving into a trunk. One CSV row per run. |
-| **Ahmad Irfan Johan** | Perception lead | `detector/`, `perception.py` (`detect()` part) | At least 1,000 auto-labelled images, split 70/15/15. mAP@0.5 of at least 0.85 on the test split. ONNX exported. `detect()` runs in 150 ms or less per frame on a laptop CPU. |
-| **Wan Nur Hajar** | Testing and analysis lead | `tests/scenarios/`, `run_batch.py`, `baseline.py`, `results/` | S1 to S3 configs for seeds 1 to 15. Baseline sweep route works. All 30 runs logged. Results table (mean and standard deviation) plus charts. |
-| **Amirah Yasmine Fathiah** | Report and media lead | `README.md`, `docs/`, demo video | README matches the code at submission. Report formatted (Times New Roman 10 pt, 1.5 spacing). 3 to 5 minute video shows all three scenarios, AI vs baseline. Contributions section built from member logs. |
+| **Muhd Uwais Zulkarnain** (leader) | System architect, integrator, report lead | `brondolbot.py`, `perception.py` (fruit-to-map part), Robot-Supervisor link, `README.md`, `docs/`, `results/` charts | All six states run end to end on S1 seed 1. Mapped fruit lands within 0.3 m of its true spot. `--mode` switch works. Every PR reviewed and merged. Report compiled and formatted (Times New Roman 10 pt, 1.5 spacing). Results table (mean and standard deviation) and charts done. README matches the code at submission. |
+| **Muhammad Haziem Azfar** (Hajim) | AI planning lead | `planner.py`, `baseline.py`, `test_planner.py` | A* passes unit tests (shortest path, blocked goal returns `None`). Replanning on a 160 x 160 grid finishes inside one control step. 2-opt order is never longer than nearest neighbour. Baseline sweep covers every row and returns home. |
+| **Muhammad Farkhin** (Paen) | Simulation, sensors and test runs lead | `plantation.wbt`, `protos/`, `field_supervisor.py`, `config.py`, `tests/scenarios/`, `run_batch.py` | World loads with no warnings. Every sensor returns data. Same seed gives the same fruit positions every time. Fruit is removed within 0.3 m. Collision count is checked by driving into a trunk. One CSV row per run. S1 to S3 configs for seeds 1 to 15. All 30 runs logged by one batch command. |
+| **Ahmad Irfan Johan** (Joe) | Perception lead, demo video | `detector/`, `perception.py` (`detect()` part), demo video | At least 1,000 auto-labelled images, split 70/15/15. mAP@0.5 of at least 0.85 on the test split. ONNX exported. `detect()` runs in 150 ms or less per frame on a laptop CPU. 3 to 5 minute video shows all three scenarios, AI vs baseline. |
 
-Everyone also writes their own report sections (see the proposal doc) and keeps `docs/logs/<name>.md` up to date: date, what you did, commit links. Those logs become the Part B contribution statements.
+Head start from the weekly labs: `W06_vision_lab` (auto data collection, camera + depth to map) for perception, `W07_slam_lab` and `W09_autonomous_navigation` (occupancy grid, A*, replanning on a Pioneer) for planning.
+
+Everyone also writes their own report sections (see the proposal doc; Uwais compiles) and keeps `docs/logs/<name>.md` up to date: date, what you did, commit links. Those logs become the Part B contribution statements.
 
 ### Project scope
 
@@ -131,7 +134,7 @@ Everyone also writes their own report sections (see the proposal doc) and keeps 
 - Harvesting bunches from the palm
 - Mud, slopes, weather, night
 - Multiple robots
-- Moving workers (stretch goal, only after Week 10)
+- Moving workers
 
 ### Scenarios
 
@@ -144,7 +147,7 @@ Everyone also writes their own report sections (see the proposal doc) and keeps 
 ## Git workflow
 
 - `main` must always run. No direct pushes to `main`.
-- One branch per module: `feat/world`, `feat/detector`, `feat/planner`, `feat/integration`, `feat/testing`, `docs/report`
+- One branch per module: `feat/world` (Paen), `feat/testing` (Paen), `feat/planner` (Hajim), `feat/detector` (Joe), `feat/integration` (Uwais), `docs/report` (Uwais)
 - Open a pull request into `main`. Uwais reviews and merges.
 - Pull `main` before you start work, and merge `main` into your branch before opening a PR
 - Short, clear commit messages: `Add A* with 8-connected moves`, not `update`
@@ -172,21 +175,20 @@ Thumbs.db
 | Week | Milestone |
 |---|---|
 | 6 | Interfaces locked; world, detector and planner work starts |
-| 8 | Part A drafts in; Uwais merges and the team reviews |
-| 9 | **Part A proposal submitted**; detector and planner done |
-| 10 | Full system runs end to end |
-| 11 | All 30 runs done, video recorded, report drafts in |
+| 9 | Team reorganised to 4. **Part A proposal submitted** (late, roles updated); repo set up |
+| 10 | Detector and planner done; world and supervisor done |
+| 11 | Full system runs end to end; all 30 runs done, video recorded, report drafts in |
 | 12 | **Part B report and project folder submitted** |
 
 ## Submission checklist
 
 **Part A, Week 9**
 - [ ] Proposal PDF, max 10 pages, Times New Roman 10 pt, 1.5 spacing
-- [ ] Six roles named
+- [ ] Four roles named (team reorganised from six)
 
 **Part B, Week 12**
 - [ ] Report PDF, max 25 pages
 - [ ] Webots project folder: `.wbt`, controllers, protos, plugins if any
 - [ ] Test data (`results/` CSVs)
 - [ ] 3 to 5 minute demonstration video
-- [ ] Individual contribution statements for all six members
+- [ ] Individual contribution statements for all four members
